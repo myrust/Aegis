@@ -67,6 +67,8 @@ const Counters = ({ refreshButton, subtitle }: CountersProps) => {
         numReplacedSafebrowsing,
         numReplacedParental,
         numReplacedSafesearch,
+        numSingboxReject = 0,
+        numSingboxWARP = 0,
         avgProcessingTime,
         timeUnits,
     } = useSelector<RootState, RootState['stats']>((state) => state.stats, shallowEqual);
@@ -78,6 +80,16 @@ const Counters = ({ refreshButton, subtitle }: CountersProps) => {
             : t('number_of_dns_query_days', { count: msToDays(interval) });
 
     const rows: RowProps[] = [
+        {
+            label: '出站阻断 (Reject)',
+            count: formatNumber(numSingboxReject),
+            tooltipTitle: 'Sing-box 在出站网络层直接拦截并丢弃的恶意与未授权流量',
+        },
+        {
+            label: 'WARP 出站分流',
+            count: formatNumber(numSingboxWARP),
+            tooltipTitle: '经由 Cloudflare WARP 出站隧道隔离代理的高风控连接总数',
+        },
         {
             label: 'dns_query',
             count: formatNumber(numDnsQueries),

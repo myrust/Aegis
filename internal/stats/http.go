@@ -53,6 +53,14 @@ type StatsResp struct {
 	NumReplacedParental     uint64 `json:"num_replaced_parental"`
 
 	AvgProcessingTime float64 `json:"avg_processing_time"`
+
+	// Outbound Gateway metrics (Aegis Sing-box integration)
+	NumSingboxReject uint64   `json:"num_singbox_reject"`
+	NumSingboxWARP   uint64   `json:"num_singbox_warp"`
+	NumSingboxDirect uint64   `json:"num_singbox_direct"`
+	SingboxReject    []uint64 `json:"singbox_reject"`
+	SingboxWARP      []uint64 `json:"singbox_warp"`
+	SingboxDirect    []uint64 `json:"singbox_direct"`
 }
 
 // handleStats is the handler for the GET /control/stats HTTP API.
@@ -90,6 +98,20 @@ func (s *StatsCtx) handleStats(w http.ResponseWriter, r *http.Request) {
 		aghhttp.ErrorAndLog(ctx, l, r, w, http.StatusInternalServerError, msg)
 
 		return
+	}
+
+	if s.outboundStats != nil {
+		resp.NumSingboxReject, resp.NumSingboxWARP, resp.NumSingboxDirect,
+			resp.SingboxReject, resp.SingboxWARP, resp.SingboxDirect = s.outboundStats()
+	}
+	if len(resp.SingboxReject) == 0 {
+		resp.SingboxReject = make([]uint64, 24)
+	}
+	if len(resp.SingboxWARP) == 0 {
+		resp.SingboxWARP = make([]uint64, 24)
+	}
+	if len(resp.SingboxDirect) == 0 {
+		resp.SingboxDirect = make([]uint64, 24)
 	}
 
 	aghhttp.WriteJSONResponseOK(ctx, l, w, r, resp)

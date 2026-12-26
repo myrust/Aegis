@@ -41,9 +41,7 @@ class Api {
 
     GLOBAL_TEST_UPSTREAM_DNS = { path: 'test_upstream_dns', method: 'POST' };
 
-    GLOBAL_VERSION = { path: 'version.json', method: 'POST' };
 
-    GLOBAL_UPDATE = { path: 'update', method: 'POST' };
 
     getGlobalStatus() {
         const { path, method } = this.GLOBAL_STATUS;
@@ -57,20 +55,6 @@ class Api {
             data: servers,
         };
         return this.makeRequest(path, method, config);
-    }
-
-    getGlobalVersion(data: any) {
-        const { path, method } = this.GLOBAL_VERSION;
-        const config = {
-            data,
-        };
-        return this.makeRequest(path, method, config);
-    }
-
-    getUpdate() {
-        const { path, method } = this.GLOBAL_UPDATE;
-
-        return this.makeRequest(path, method);
     }
 
     // Filtering
@@ -695,6 +679,72 @@ class Api {
         const { path, method } = this.CLEAR_CACHE;
 
         return this.makeRequest(path, method);
+    }
+
+    // Sing-box Integration
+    getSingboxStatus() {
+        return this.makeRequest('singbox/status', 'GET');
+    }
+
+    getSingboxConfig() {
+        return this.makeRequest('singbox/config', 'GET');
+    }
+
+    updateSingboxConfig(data: any) {
+        return this.makeRequest('singbox/config/update', 'POST', { data });
+    }
+
+    singboxStart() {
+        return this.makeRequest('singbox/start', 'POST');
+    }
+
+    // Host-kernel nftables fallback firewall
+    getFirewallStatus() {
+        return this.makeRequest('firewall/status', 'GET');
+    }
+
+    getFirewallConfig() {
+        return this.makeRequest('firewall/config', 'GET');
+    }
+
+    updateFirewallConfig(data: any) {
+        return this.makeRequest('firewall/config/update', 'POST', { data });
+    }
+
+    firewallApply() {
+        return this.makeRequest('firewall/apply', 'POST');
+    }
+
+    firewallRemove() {
+        return this.makeRequest('firewall/remove', 'POST');
+    }
+
+    singboxStop() {
+        return this.makeRequest('singbox/stop', 'POST');
+    }
+
+    singboxRestart() {
+        return this.makeRequest('singbox/restart', 'POST');
+    }
+
+    singboxUpdateCheck() {
+        return this.makeRequest('singbox/update/check', 'POST');
+    }
+
+    singboxUpdatePerform() {
+        return this.makeRequest('singbox/update/perform', 'POST');
+    }
+
+    singboxSyncRules() {
+        return this.makeRequest('singbox/sync_rules', 'POST');
+    }
+
+    generateWARPKeyPair() {
+        return this.makeRequest('singbox/warp/generate', 'POST');
+    }
+
+    checkWARPConnectivity() {
+        return this.makeRequest('singbox/warp/check', 'POST');
     }
 }
 

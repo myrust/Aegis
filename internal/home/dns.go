@@ -63,6 +63,12 @@ func initDNS(
 		HTTPReg:           httpReg,
 		Enabled:           config.Stats.Enabled,
 		ShouldCountClient: globalContext.clients.shouldCountClient,
+		OutboundStats: func() (numReject, numWARP, numDirect uint64, rejectSeries, warpSeries, directSeries []uint64) {
+			if globalContext.singboxMgr != nil {
+				return globalContext.singboxMgr.GetOutboundStats()
+			}
+			return 0, 0, 0, make([]uint64, 24), make([]uint64, 24), make([]uint64, 24)
+		},
 	}
 
 	engine, err := aghnet.NewIgnoreEngine(config.Stats.Ignored, config.Stats.IgnoredEnabled)

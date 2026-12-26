@@ -208,6 +208,8 @@ func (web *webAPI) registerControlHandlers() {
 	)
 
 	web.registerAuthHandlers()
+	web.registerSingboxHandlers()
+	web.registerFirewallHandlers()
 }
 
 // webMw provides middleware for route handlers.  The set method must be called

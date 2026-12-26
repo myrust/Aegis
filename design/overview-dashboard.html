@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aegis · 概览 Dashboard 设计稿 v1</title>
+<style>
+:root{
+  --bg:#161526;
+  --track:#222138;
+  --track-2:#1b1a2f;
+  --panel:#1c1b31;
+  --cyan:#22d3ee;
+  --cyan-soft:rgba(34,211,238,.13);
+  --mint:#34d399;
+  --mint-soft:rgba(52,211,153,.13);
+  --violet:#a78bfa;
+  --text:#f4f6ff;
+  --muted:#8b8fb0;
+  --faint:#5a5e82;
+  --grad:linear-gradient(90deg,#22d3ee,#34d399);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:28px 32px;min-height:100vh}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0b18;font-size:17px}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:.03em}
+.brand small{display:block;color:var(--faint);font-size:11px;letter-spacing:.24em;margin-top:2px}
+.live{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px}
+.live .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- kicker + big title ---------- */
+.kicker{font-size:10.5px;color:var(--cyan);letter-spacing:.34em;margin-bottom:8px;font-weight:600}
+h2.pg{font-size:26px;font-weight:800;letter-spacing:.01em;margin-bottom:26px}
+h2.pg span{color:var(--muted);font-weight:400;font-size:13px;margin-left:12px}
+
+/* ---------- section rules ---------- */
+.sec{margin-bottom:34px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
+.sec-head .bar{width:4px;height:16px;border-radius:2px;background:var(--grad);transform:translateY(2px)}
+.sec-head h3{font-size:14px;font-weight:700;letter-spacing:.08em}
+.sec-head .sub{color:var(--faint);font-size:11.5px}
+
+/* ---------- row 1 ---------- */
+.grid-3{display:grid;grid-template-columns:2.2fr 1fr 2.6fr;gap:18px}
+.tile{background:var(--panel);border-radius:14px;padding:18px 20px}
+.tile .t{font-size:10.5px;color:var(--muted);letter-spacing:.2em;margin-bottom:14px}
+.ringrow{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ring{position:relative;width:110px;height:110px}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:21px;font-weight:800}
+.ring .num i{font-style:normal;color:var(--faint);font-size:10px;letter-spacing:.1em;margin-top:2px}
+.ringcaps{display:flex;flex-direction:column;gap:9px;font-size:11.5px;color:var(--muted)}
+.ringcaps div b{display:block;color:var(--text);font-size:13px;margin-top:1px}
+.pillrow{display:flex;gap:8px;margin-top:14px}
+.pill{font-size:10.5px;padding:3px 10px;border-radius:999px;letter-spacing:.05em}
+.pill.c{background:var(--cyan-soft);color:var(--cyan)}
+.pill.m{background:var(--mint-soft);color:var(--mint)}
+.pill.v{background:rgba(167,139,250,.13);color:var(--violet)}
+
+/* main area chart */
+.main-area{margin-top:8px}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:11px;margin-bottom:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;transform:translateY(1px)}
+
+/* ---------- row 2/3 grid ---------- */
+.grid-9{display:grid;grid-template-columns:repeat(9,1fr);gap:18px}
+.g2{grid-column:span 2}.g3{grid-column:span 3}.g4{grid-column:span 4}
+
+/* top list */
+.toplist{display:flex;flex-direction:column;gap:11px}
+.trow{display:grid;grid-template-columns:22px 1fr 70px 58px;align-items:center;gap:10px;font-size:12.5px}
+.trow .rank{color:var(--faint);font-size:11px;text-align:center}
+.trow .host{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .host small{color:var(--faint);margin-left:8px;font-size:10.5px}
+.spark{height:16px}
+.spark polyline{fill:none;stroke-width:1.5}
+.trow .cnt{font-weight:700;text-align:right}
+.trow.c .cnt{color:var(--cyan)}
+.trow.m .cnt{color:var(--mint)}
+
+/* flow map */
+.flowmap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px}
+.fnode{text-align:center;min-width:92px}
+.fnode .glyph{width:56px;height:56px;border-radius:16px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.fnode .glyph.dns{background:var(--grad);color:#0b0b18}
+.fnode .glyph.sb{background:var(--track);color:var(--cyan);box-shadow:inset 0 0 0 1.5px rgba(34,211,238,.4)}
+.fnode .glyph.net{background:var(--track);color:var(--mint);box-shadow:inset 0 0 0 1.5px rgba(52,211,153,.4)}
+.fnode b{font-size:12.5px;font-weight:700;display:block}
+.fnode small{color:var(--faint);font-size:10px;letter-spacing:.06em}
+.fnode .cap{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.farrow{flex:1;position:relative;height:40px;min-width:36px}
+.farrow .line{position:absolute;top:19px;left:0;right:0;height:2px;border-radius:2px}
+.farrow .line.c{background:linear-gradient(90deg,rgba(34,211,238,.7),rgba(34,211,238,.15))}
+.farrow .line.m{background:linear-gradient(90deg,rgba(52,211,153,.7),rgba(52,211,153,.15))}
+.farrow .tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);background:var(--bg);padding:0 8px;white-space:nowrap}
+.farrow .dotp{position:absolute;top:16px;width:7px;height:7px;border-radius:50%;left:calc(50% - 3px);background:var(--text)}
+
+/* dot matrix */
+.dots{display:flex;flex-direction:column;gap:11px}
+.drow{display:flex;align-items:center;gap:11px;font-size:11.5px}
+.drow .lab{width:112px;color:var(--muted);flex:none}
+.drow .cells{display:flex;gap:5px;flex:1}
+.cell{width:9px;height:9px;border-radius:50%;background:var(--track)}
+.cell.on-c{background:var(--cyan);box-shadow:0 0 6px rgba(34,211,238,.8)}
+.cell.on-m{background:var(--mint);box-shadow:0 0 6px rgba(52,211,153,.8)}
+.drow .n{width:52px;text-align:right;font-weight:700;font-size:12.5px}
+
+/* arc gauges */
+.arcs{display:flex;justify-content:space-around;padding-top:4px}
+.arc{text-align:center}
+.arc b{display:block;font-size:15px;font-weight:800;margin-top:2px}
+.arc small{color:var(--faint);font-size:10px;letter-spacing:.12em;display:block;margin-top:2px}
+.arc .delta{font-size:10px;margin-top:3px;color:var(--muted)}
+
+/* dual mini rings */
+.dual{display:flex;flex-direction:column;gap:14px}
+.dual .item{display:flex;align-items:center;gap:14px}
+.dual .mini-ring{position:relative;width:54px;height:54px;flex:none}
+.dual .mini-ring svg{transform:rotate(-90deg)}
+.dual .mini-ring .c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800}
+.dual .info b{font-size:13px;display:block}
+.dual .info small{color:var(--faint);font-size:10.5px}
+
+@media (max-width:1240px){
+  .grid-3{grid-template-columns:1fr 1fr}
+  .grid-9{grid-template-columns:repeat(6,1fr)}
+  .g4{grid-column:span 6}.g3{grid-column:span 6}.g2{grid-column:span 6}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <div class="logo">Æ</div>
+    <div><h1>防空洞 · 概览</h1><small>OVERVIEW DASHBOARD</small></div>
+  </div>
+  <div class="live">
+    <span><span class="dot"></span>&nbsp;实时同步中</span>
+    <span class="mono">SNAP 07:42:16</span>
+    <span class="mono">UTC+8</span>
+  </div>
+</div>
+
+<div class="kicker">DASHBOARD · 概览</div>
+<h2 class="pg">运行总览<span>过去 24 小时 · 按域名 / 容器聚合</span></h2>
+
+<!-- ============ ROW 1 ============ -->
+<div class="sec">
+  <div class="grid-3">
+
+    <div class="tile">
+      <div class="t">DNS 拦截大盘 · 24H</div>
+      <div class="ringrow">
+        <div class="ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/>
+              </linearGradient>
+            </defs>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="#222138" stroke-width="11"/>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="url(#g1)" stroke-width="11" stroke-linecap="round" stroke-dasharray="217 289"/>
+          </svg>
+          <div class="num"><b class="mono">14.2%</b><i>拦截率</i></div>
+        </div>
+        <div class="ringcaps">
+          <div>总查询<b class="mono">182,304</b></div>
+          <div>已拦截<b class="mono">25,884</b></div>
+          <div>安全放行<b class="mono">156,420</b></div>
+        </div>
+      </div>
+      <div class="pillrow">
+        <span class="pill c">恶意域名 −31%</span>
+        <span class="pill m">追踪器 −18%</span>
+        <span class="pill v">广告 −9%</span>
+      </div>
+    </div>
+
+    <div class="tile">
+      <div class="t">WARP 出口状态</div>
+      <div class="ringrow" style="justify-content:center">
+        <div class="ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="46" fill="none" stroke="#222138" stroke-width="11"/>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="url(#g1)" stroke-width="11" stroke-linecap="round" stroke-dasharray="258 289"/>
+          </svg>
+          <div class="num"><b class="mono">6/7</b><i>在线容器</i></div>
+        </div>
+      </div>
+      <div class="pillrow" style="justify-content:center"><span class="pill m">延迟 38ms · 洛杉矶</span></div>
+    </div>
+
+    <div class="tile">
+      <div class="t">查询 vs 拦截 · 趋势</div>
+      <div class="legend"><span><i style="background:#22d3ee"></i>总查询</span><span><i style="background:#34d399"></i>拦截量</span></div>
+      <svg class="main-area" width="100%" height="132" viewBox="0 0 560 132" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ac" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="rgba(34,211,238,.34)"/><stop offset="1" stop-color="rgba(34,211,238,0)"/>
+          </linearGradient>
+          <linearGradient id="am" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="rgba(52,211,153,.34)"/><stop offset="1" stop-color="rgba(52,211,153,0)"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,116 C40,104 70,84 105,88 C140,92 160,58 195,64 C230,70 250,96 285,92 C320,88 340,44 375,40 C410,36 430,70 465,74 C500,78 530,52 560,48 L560,132 L0,132 Z" fill="url(#ac)"/>
+        <path d="M0,116 C40,104 70,84 105,88 C140,92 160,58 195,64 C230,70 250,96 285,92 C320,88 340,44 375,40 C410,36 430,70 465,74 C500,78 530,52 560,48" fill="none" stroke="#22d3ee" stroke-width="2.2"/>
+        <path d="M0,124 C40,120 70,108 105,110 C140,112 160,94 195,98 C230,102 250,112 285,110 C320,108 340,84 375,82 C410,80 430,96 465,98 C500,100 530,86 560,84 L560,132 L0,132 Z" fill="url(#am)"/>
+        <path d="M0,124 C40,120 70,108 105,110 C140,112 160,94 195,98 C230,102 250,112 285,110 C320,108 340,84 375,82 C410,80 430,96 465,98 C500,100 530,86 560,84" fill="none" stroke="#34d399" stroke-width="2.2"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ROW 2 ============ -->
+<div class="sec">
+  <div class="sec-head"><span class="bar"></span><h3>流量与拦截明细</h3><span class="sub">7 日窗口 · 数据源 AGH 过滤日志</span></div>
+  <div class="grid-9">
+
+    <div class="tile g4">
+      <div class="t">拦截量 · 逐日</div>
+      <svg width="100%" height="150" viewBox="0 0 460 150" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="rgba(34,211,238,.25)"/></linearGradient>
+          <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="rgba(52,211,153,.25)"/></linearGradient>
+        </defs>
+        <line x1="0" y1="112" x2="460" y2="112" stroke="#222138" stroke-width="1"/>
+        <line x1="0" y1="72" x2="460" y2="72" stroke="#222138" stroke-width="1" stroke-dasharray="3 5"/>
+        <line x1="0" y1="32" x2="460" y2="32" stroke="#222138" stroke-width="1" stroke-dasharray="3 5"/>
+        <rect x="30" y="34" width="30" height="78" rx="5" fill="url(#bc)"/>
+        <rect x="64" y="58" width="30" height="54" rx="5" fill="url(#bm)"/>
+        <rect x="130" y="26" width="30" height="86" rx="5" fill="url(#bc)"/>
+        <rect x="164" y="50" width="30" height="62" rx="5" fill="url(#bm)"/>
+        <rect x="230" y="42" width="30" height="70" rx="5" fill="url(#bc)"/>
+        <rect x="264" y="62" width="30" height="50" rx="5" fill="url(#bm)"/>
+        <rect x="330" y="30" width="30" height="82" rx="5" fill="url(#bc)"/>
+        <rect x="364" y="54" width="30" height="58" rx="5" fill="url(#bm)"/>
+        <g fill="#5a5e82" font-size="10.5" text-anchor="middle">
+          <text x="62" y="134">周一</text><text x="162" y="134">周二</text><text x="262" y="134">周三</text><text x="362" y="134">周四</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="tile g3">
+      <div class="t">TOP 拦截来源 · 域名/容器</div>
+      <div class="toplist">
+        <div class="trow c">
+          <span class="rank mono">1</span>
+          <span class="host">ads.google.com<small>web-01</small></span>
+          <svg class="spark" width="70" height="16" viewBox="0 0 70 16"><polyline points="0,10 10,8 20,11 30,6 40,7 50,4 60,5 70,2" stroke="#22d3ee"/></svg>
+          <span class="cnt mono">3,204</span>
+        </div>
+        <div class="trow c">
+          <span class="rank mono">2</span>
+          <span class="host">doubleclick.net<small>web-01</small></span>
+          <svg class="spark" width="70" height="16" viewBox="0 0 70 16"><polyline points="0,12 10,10 20,9 30,9 40,6 50,7 60,4 70,5" stroke="#22d3ee"/></svg>
+          <span class="cnt mono">2,856</span>
+        </div>
+        <div class="trow m">
+          <span class="rank mono">3</span>
+          <span class="host">tracker.example.cn<small>db-02</small></span>
+          <svg class="spark" width="70" height="16" viewBox="0 0 70 16"><polyline points="0,13 10,12 20,10 30,11 40,8 50,6 60,7 70,4" stroke="#34d399"/></svg>
+          <span class="cnt mono">2,190</span>
+        </div>
+        <div class="trow m">
+          <span class="rank mono">4</span>
+          <span class="host">telemetry.gststatic.cn<small>app-03</small></span>
+          <svg class="spark" width="70" height="16" viewBox="0 0 70 16"><polyline points="0,11 10,9 20,12 30,8 40,9 50,5 60,6 70,3" stroke="#34d399"/></svg>
+          <span class="cnt mono">1,978</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tile g2">
+      <div class="t">出站流转 · 当前</div>
+      <div class="flowmap">
+        <div class="fnode">
+          <div class="glyph dns">53</div>
+          <b>AGH DNS</b><small>10.10.0.1</small>
+          <span class="cap">过滤裁决</span>
+        </div>
+        <div class="farrow"><span class="tag">放行 85.8%</span><span class="line c"></span><span class="dotp"></span></div>
+        <div class="fnode">
+          <div class="glyph sb">SB</div>
+          <b>sing-box</b><small>TUN/TProxy</small>
+          <span class="cap">7895 · 9090</span>
+        </div>
+        <div class="farrow"><span class="tag">WARP ↑ 4.2%</span><span class="line m"></span><span class="dotp"></span></div>
+        <div class="fnode">
+          <div class="glyph net">☁</div>
+          <b>出口网络</b><small>WARP / Direct</small>
+          <span class="cap">38ms · 洛杉矶</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ ROW 3 ============ -->
+<div class="sec">
+  <div class="sec-head"><span class="bar"></span><h3>租户与出口健康度</h3><span class="sub">Incus 容器 10.10.0.0/24 · sing-box Clash API</span></div>
+  <div class="grid-9">
+
+    <div class="tile g4">
+      <div class="t">租户容器 · 今日查询热力</div>
+      <div class="dots">
+        <div class="drow"><span class="lab">web-01 · 建站</span>
+          <span class="cells">
+            <span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span>
+          </span>
+          <span class="n mono">12.4k</span>
+        </div>
+        <div class="drow"><span class="lab">db-02 · 数据库</span>
+          <span class="cells">
+            <span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+          </span>
+          <span class="n mono">8.1k</span>
+        </div>
+        <div class="drow"><span class="lab">app-03 · 应用</span>
+          <span class="cells">
+            <span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell on-c"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+          </span>
+          <span class="n mono">6.7k</span>
+        </div>
+        <div class="drow"><span class="lab">dev-04 · 开发</span>
+          <span class="cells">
+            <span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell on-m"></span><span class="cell onm"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+          </span>
+          <span class="n mono">3.2k</span>
+        </div>
+      </div>
+      <div class="pillrow" style="margin-top:14px">
+        <span class="pill c">web-01 ↑ 22%</span><span class="pill m">db-02 ↓ 5%</span>
+      </div>
+    </div>
+
+    <div class="tile g3">
+      <div class="t">WARP 出口 · 延迟/丢包</div>
+      <div class="arcs">
+        <div class="arc">
+          <svg width="86" height="52" viewBox="0 0 86 52">
+            <path d="M8,48 A35,35 0 0 1 78,48" fill="none" stroke="#222138" stroke-width="7" stroke-linecap="round"/>
+            <path d="M8,48 A35,35 0 0 1 78,48" fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round" stroke-dasharray="30 110"/>
+          </svg>
+          <b class="mono">38<small style="font-size:9px;color:#5a5e82"> ms</small></b>
+          <small>洛杉矶</small>
+          <div class="delta">稳定</div>
+        </div>
+        <div class="arc">
+          <svg width="86" height="52" viewBox="0 0 86 52">
+            <path d="M8,48 A35,35 0 0 1 78,48" fill="none" stroke="#222138" stroke-width="7" stroke-linecap="round"/>
+            <path d="M8,48 A35,35 0 0 1 78,48" fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round" stroke-dasharray="18 110"/>
+          </svg>
+          <b class="mono">52<small style="font-size:9px;color:#5a5e82"> ms</small></b>
+          <small>法兰克福</small>
+          <div class="delta">稳定</div>
+        </div>
+        <div class="arc">
+          <svg width="86" height="52" viewBox="0 0 86 52">
+            <path d="M8,48 A35,35 0 0 1 78,48" fill="none" stroke="#222138" stroke-width="7" stroke-linecap="round"/>
+            <path d="M8,48 A35,35 0 0 1 78,48" fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round" stroke-dasharray="76 110"/>
+          </svg>
+          <b class="mono">0.8<small style="font-size:9px;color:#5a5e82"> %</small></b>
+          <small>丢包率</small>
+          <div class="delta">注意</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tile g2">
+      <div class="t">规则集同步 · 状态</div>
+      <div class="dual">
+        <div class="item">
+          <div class="mini-ring">
+            <svg width="54" height="54" viewBox="0 0 54 54">
+              <circle cx="27" cy="27" r="21" fill="none" stroke="#222138" stroke-width="6"/>
+              <circle cx="27" cy="27" r="21" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-dasharray="86 132"/>
+            </svg>
+            <span class="c mono">65%</span>
+          </div>
+          <div class="info"><b>HaGeZi Threat Intel</b><small>18,442 域名 · 2h 前</small></div>
+        </div>
+        <div class="item">
+          <div class="mini-ring">
+            <svg width="54" height="54" viewBox="0 0 54 54">
+              <circle cx="27" cy="27" r="21" fill="none" stroke="#222138" stroke-width="6"/>
+              <circle cx="27" cy="27" r="21" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-dasharray="118 132"/>
+            </svg>
+            <span class="c mono">90%</span>
+          </div>
+          <div class="info"><b>URLHaus 恶意分发</b><small>9,340 域名 · 45m 前</small></div>
+        </div>
+        <div class="item">
+          <div class="mini-ring">
+            <svg width="54" height="54" viewBox="0 0 54 54">
+              <circle cx="27" cy="27" r="21" fill="none" stroke="#222138" stroke-width="6"/>
+              <circle cx="27" cy="27" r="21" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-dasharray="51 132"/>
+            </svg>
+            <span class="c mono">38%</span>
+          </div>
+          <div class="info"><b>追踪器列表</b><small>12,077 域名 · 6h 前</small></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

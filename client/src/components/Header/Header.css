@@ -13,7 +13,7 @@
     width: 15px;
     height: 15px;
     margin-right: 6px;
-    stroke: #9aa0ac;
+    stroke: #6fa3b8;
 }
 
 .nav-tabs .nav-link.active .nav-icon,
@@ -95,7 +95,7 @@
     min-width: 25px;
     padding: 2px;
     margin-left: 10px;
-    color: #9aa0ac;
+    color: #6fa3b8;
 }
 
 .header__logout:hover,
@@ -161,7 +161,7 @@
     }
 
     .nav-icon--gray {
-        color: #9aa0ac;
+        color: #6fa3b8;
     }
 
     .nav-icon--white {

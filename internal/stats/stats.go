@@ -77,6 +77,9 @@ type Config struct {
 
 	// Enabled tells if the statistics are enabled.
 	Enabled bool
+
+	// OutboundStats optionally provides outbound gateway statistics (reject, WARP, direct).
+	OutboundStats func() (numReject, numWARP, numDirect uint64, rejectSeries, warpSeries, directSeries []uint64)
 }
 
 // Interface is the statistics interface to be used by other packages.
@@ -144,6 +147,9 @@ type StatsCtx struct {
 
 	// enabled tells if the statistics are enabled.
 	enabled bool
+
+	// outboundStats returns real-time singbox outbound metrics.
+	outboundStats func() (numReject, numWARP, numDirect uint64, rejectSeries, warpSeries, directSeries []uint64)
 }
 
 // New creates s from conf and properly initializes it.  Don't use s before
@@ -172,6 +178,7 @@ func New(conf Config) (s *StatsCtx, err error) {
 		shouldCountClient: conf.ShouldCountClient,
 		limit:             conf.Limit,
 		enabled:           conf.Enabled,
+		outboundStats:     conf.OutboundStats,
 	}
 
 	if s.unitIDGen = newUnitID; conf.UnitID != nil {

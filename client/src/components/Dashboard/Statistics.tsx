@@ -9,7 +9,6 @@ import { getPercent } from '../../helpers/helpers';
 import { RESPONSE_FILTER } from '../../helpers/constants';
 
 interface StatisticsProps {
-    dnsQueries: number[];
     blockedFiltering: number[];
     replacedSafebrowsing: number[];
     replacedParental: number[];
@@ -17,33 +16,40 @@ interface StatisticsProps {
     numBlockedFiltering: number;
     numReplacedSafebrowsing: number;
     numReplacedParental: number;
+    numSingboxReject?: number;
+    numSingboxWARP?: number;
+    singboxReject?: number[];
+    singboxWARP?: number[];
 }
 
 const Statistics = ({
-    dnsQueries,
     blockedFiltering,
     replacedSafebrowsing,
-    replacedParental,
     numDnsQueries,
     numBlockedFiltering,
     numReplacedSafebrowsing,
-    numReplacedParental,
+    numSingboxReject = 0,
+    numSingboxWARP = 0,
+    singboxReject = [],
+    singboxWARP = [],
 }: StatisticsProps) => (
-    <div className="row">
-        <div className="col-sm-6 col-lg-3">
+    <div className="adm-kpis">
+        {/* 1. Sing-box 出站阻断 (Reject) */}
+        <div>
             <StatsCard
-                total={numDnsQueries}
-                lineData={dnsQueries}
+                total={numSingboxReject}
+                lineData={singboxReject.length > 0 ? singboxReject : new Array(24).fill(0)}
                 title={
-                    <Link to="logs">
-                        <Trans>dns_query</Trans>
+                    <Link to="settings#singbox">
+                        出站阻断 (Reject)
                     </Link>
                 }
-                variant={STATS_CARD_VARIANTS.QUERIES}
+                variant={STATS_CARD_VARIANTS.REJECT}
             />
         </div>
 
-        <div className="col-sm-6 col-lg-3">
+        {/* 2. DNS 规则拦截总数 */}
+        <div>
             <StatsCard
                 total={numBlockedFiltering}
                 lineData={blockedFiltering}
@@ -62,7 +68,8 @@ const Statistics = ({
             />
         </div>
 
-        <div className="col-sm-6 col-lg-3">
+        {/* 3. 威胁/钓鱼拦截 */}
+        <div>
             <StatsCard
                 total={numReplacedSafebrowsing}
                 lineData={replacedSafebrowsing}
@@ -76,17 +83,17 @@ const Statistics = ({
             />
         </div>
 
-        <div className="col-sm-6 col-lg-3">
+        {/* 4. WARP 隔离分流总数 */}
+        <div>
             <StatsCard
-                total={numReplacedParental}
-                lineData={replacedParental}
-                percent={getPercent(numDnsQueries, numReplacedParental)}
+                total={numSingboxWARP}
+                lineData={singboxWARP.length > 0 ? singboxWARP : new Array(24).fill(0)}
                 title={
-                    <Link to={`logs?response_status=${RESPONSE_FILTER.BLOCKED_ADULT_WEBSITES.QUERY}`}>
-                        <Trans>stats_adult</Trans>
+                    <Link to="settings#singbox">
+                        WARP 隔离分流
                     </Link>
                 }
-                variant={STATS_CARD_VARIANTS.ADULT}
+                variant={STATS_CARD_VARIANTS.WARP}
             />
         </div>
     </div>

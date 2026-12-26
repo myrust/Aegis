@@ -129,6 +129,9 @@ type Config struct {
 	// DataDir is used to store filters' contents.
 	DataDir string `yaml:"-"`
 
+	// OnFiltersUpdated is called whenever filter rules are updated or refreshed.
+	OnFiltersUpdated func() `yaml:"-"`
+
 	// BlockingMode defines the way how blocked responses are constructed.
 	BlockingMode BlockingMode `yaml:"blocking_mode"`
 
@@ -775,6 +778,10 @@ func (d *DNSFilter) initFiltering(ctx context.Context, allowFilters, blockFilter
 	debug.FreeOSMemory()
 
 	d.logger.DebugContext(ctx, "initialized filtering engine")
+
+	if d.conf.OnFiltersUpdated != nil {
+		d.conf.OnFiltersUpdated()
+	}
 
 	return nil
 }

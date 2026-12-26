@@ -7,12 +7,11 @@ import classNames from 'classnames';
 import Statistics from './Statistics';
 import Counters from './Counters';
 import Clients from './Clients';
+import ProtectionEngine from './ProtectionEngine';
 import QueriedDomains from './QueriedDomains';
 import BlockedDomains from './BlockedDomains';
 import { DISABLE_PROTECTION_TIMINGS, ONE_SECOND_IN_MS, SETTINGS_URLS, TIME_UNITS } from '../../helpers/constants';
 import { msToSeconds, msToMinutes, msToHours, msToDays } from '../../helpers/helpers';
-
-import PageTitle from '../ui/PageTitle';
 
 import Loading from '../ui/Loading';
 import './Dashboard.css';
@@ -44,12 +43,42 @@ const Dashboard = ({
     access,
 }: DashboardProps) => {
     const { t } = useTranslation();
+    const [refreshingKey, setRefreshingKey] = React.useState<string | null>(null);
 
-    const getAllStats = () => {
-        getAccessList();
-        getStats();
-        getStatsConfig();
+    const getAllStats = async () => {
+        setRefreshingKey('all');
+        try {
+            await Promise.all([
+                getAccessList(),
+                getStats(),
+                getStatsConfig(),
+            ]);
+        } finally {
+            setRefreshingKey(null);
+        }
     };
+
+    const handleCardRefresh = async (cardKey: string) => {
+        setRefreshingKey(cardKey);
+        try {
+            await getStats();
+        } finally {
+            setRefreshingKey(null);
+        }
+    };
+
+    const renderCardRefreshButton = (cardKey: string) => (
+        <button
+            type="button"
+            className="btn btn-icon btn-outline-primary btn-sm"
+            title={t('refresh_btn')}
+            disabled={refreshingKey === cardKey || refreshingKey === 'all'}
+            onClick={() => handleCardRefresh(cardKey)}>
+            <svg className={classNames('icons icon12', { 'aegis-spin': refreshingKey === cardKey || refreshingKey === 'all' })}>
+                <use xlinkHref="#refresh" />
+            </svg>
+        </button>
+    );
 
     useEffect(() => {
         getAllStats();
@@ -70,24 +99,8 @@ const Dashboard = ({
             : t('for_last_days', { count: msToDays(stats.interval) });
     };
 
-    const buttonClass = classNames('btn btn-sm dashboard-protection-button', {
-        'btn-gray': protectionEnabled,
-        'btn-success': !protectionEnabled,
-    });
-
-    const refreshButton = (
-        <button
-            type="button"
-            className="btn btn-icon btn-outline-primary btn-sm"
-            title={t('refresh_btn')}
-            onClick={() => getAllStats()}>
-            <svg className="icons icon12">
-                <use xlinkHref="#refresh" />
-            </svg>
-        </button>
-    );
-
     const statsProcessing = stats.processingStats || stats.processingGetConfig || access.processing;
+    const isInitialLoading = !stats.dnsQueries && statsProcessing;
 
     const subtitle = getSubtitle();
 
@@ -143,58 +156,79 @@ const Dashboard = ({
     const getProtectionBtnText = (status: any) => (status ? t('disable_protection') : t('enable_protection'));
 
     return (
-        <>
-            <PageTitle title={t('dashboard')} containerClass="page-title--dashboard">
-                <div className="page-title__protection">
+        <div className="adm">
+            <div className="adm-actions">
+                <div className="aegis-protection-split">
                     <button
                         type="button"
-                        className={buttonClass}
+                        className={classNames('btn btn-sm aegis-protection-btn', {
+                            'aegis-protection-btn--enabled': protectionEnabled,
+                            'aegis-protection-btn--disabled': !protectionEnabled,
+                        })}
                         onClick={() => {
                             toggleProtection(protectionEnabled);
                         }}
                         disabled={processingProtection}>
-                        {protectionDisabledDuration
-                            ? `${t('enable_protection_timer', { time: getRemaningTimeText(protectionDisabledDuration) })}`
-                            : getProtectionBtnText(protectionEnabled)}
+                        <span className="aegis-protection-indicator" />
+                        <span>
+                            {protectionDisabledDuration
+                                ? `${t('enable_protection_timer', { time: getRemaningTimeText(protectionDisabledDuration) })}`
+                                : getProtectionBtnText(protectionEnabled)}
+                        </span>
                     </button>
 
                     {protectionEnabled && (
                         <Dropdown
                             label=""
-                            baseClassName="dropdown-protection"
+                            baseClassName="aegis-protection-dropdown"
                             icon="arrow-down"
-                            controlClassName="dropdown-protection__toggle"
-                            menuClassName="dropdown-menu dropdown-menu-arrow dropdown-menu--protection">
+                            controlClassName="aegis-protection-dropdown-toggle"
+                            menuClassName="dropdown-menu dropdown-menu-right dropdown-menu-arrow">
                             {getDisableProtectionItems()}
                         </Dropdown>
                     )}
                 </div>
 
-                <button type="button" className="btn btn-outline-primary btn-sm" onClick={getAllStats}>
-                    <Trans>refresh_statics</Trans>
+                <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm aegis-btn-refresh"
+                    onClick={getAllStats}
+                    disabled={refreshingKey !== null}
+                    title={t('refresh_btn')}>
+                    <svg className={classNames('icons icon12 mr-1', { 'aegis-spin': refreshingKey === 'all' })}>
+                        <use xlinkHref="#refresh" />
+                    </svg>
+                    <span>
+                        <Trans>refresh_statics</Trans>
+                    </span>
                 </button>
-            </PageTitle>
+            </div>
 
-            {statsProcessing && <Loading />}
+            {isInitialLoading && <Loading />}
 
-            {!statsProcessing && (
-                <div className="row row-cards dashboard">
-                    <div className="col-lg-12">
-                        {stats.interval === 0 && (
-                            <div className="alert alert-warning" role="alert">
-                                <Trans
-                                    components={[
-                                        <Link to={`${SETTINGS_URLS.settings}#stats-config`} key="0">
-                                            link
-                                        </Link>,
-                                    ]}>
-                                    stats_disabled
-                                </Trans>
-                            </div>
-                        )}
+            {!isInitialLoading && (
+                <div>
+                    {stats.interval === 0 && (
+                        <div className="alert alert-warning" role="alert">
+                            <Trans
+                                components={[
+                                    <Link to={`${SETTINGS_URLS.settings}#stats-config`} key="0">
+                                        link
+                                    </Link>,
+                                ]}>
+                                stats_disabled
+                            </Trans>
+                        </div>
+                    )}
+
+                    <div className="adm-sec">
+                        <div className="adm-sec-head">
+                            <span className="bar" />
+                            <h3>防护总览</h3>
+                            <span className="sub">DNS 层 · 窗口内聚合</span>
+                        </div>
 
                         <Statistics
-                            dnsQueries={stats.dnsQueries}
                             blockedFiltering={stats.blockedFiltering}
                             replacedSafebrowsing={stats.replacedSafebrowsing}
                             replacedParental={stats.replacedParental}
@@ -202,56 +236,77 @@ const Dashboard = ({
                             numBlockedFiltering={stats.numBlockedFiltering}
                             numReplacedSafebrowsing={stats.numReplacedSafebrowsing}
                             numReplacedParental={stats.numReplacedParental}
+                            numSingboxReject={stats.numSingboxReject}
+                            numSingboxWARP={stats.numSingboxWARP}
+                            singboxReject={stats.singboxReject}
+                            singboxWARP={stats.singboxWARP}
                         />
                     </div>
 
-                    <div className="col-lg-6">
-                        <Counters subtitle={subtitle} refreshButton={refreshButton} />
-                    </div>
+                    <div className="adm-sec">
+                        <div className="adm-sec-head">
+                            <span className="bar" />
+                            <h3>流量与拦截明细</h3>
+                            <span className="sub">{subtitle}</span>
+                        </div>
 
-                    <div className="col-lg-6">
-                        <Clients subtitle={subtitle} refreshButton={refreshButton} />
-                    </div>
+                        <div className="adm-grid">
+                            <div className="adm-g6">
+                                <Counters subtitle={subtitle} refreshButton={renderCardRefreshButton('counters')} />
+                            </div>
 
-                    <div className="col-lg-6">
-                        <QueriedDomains
-                            subtitle={subtitle}
-                            dnsQueries={stats.numDnsQueries}
-                            topQueriedDomains={stats.topQueriedDomains}
-                            refreshButton={refreshButton}
-                        />
-                    </div>
+                            <div className="adm-g6">
+                                <ProtectionEngine
+                                    subtitle={subtitle}
+                                    refreshButton={renderCardRefreshButton('protectionEngine')}
+                                />
+                            </div>
 
-                    <div className="col-lg-6">
-                        <BlockedDomains
-                            subtitle={subtitle}
-                            topBlockedDomains={stats.topBlockedDomains}
-                            blockedFiltering={stats.numBlockedFiltering}
-                            replacedSafebrowsing={stats.numReplacedSafebrowsing}
-                            replacedSafesearch={stats.numReplacedSafesearch}
-                            replacedParental={stats.numReplacedParental}
-                            refreshButton={refreshButton}
-                        />
-                    </div>
+                            <div className="adm-g6">
+                                <Clients subtitle={subtitle} refreshButton={renderCardRefreshButton('clients')} />
+                            </div>
 
-                    <div className="col-lg-6">
-                        <UpstreamResponses
-                            subtitle={subtitle}
-                            topUpstreamsResponses={stats.topUpstreamsResponses}
-                            refreshButton={refreshButton}
-                        />
-                    </div>
+                            <div className="adm-g6">
+                                <QueriedDomains
+                                    subtitle={subtitle}
+                                    dnsQueries={stats.numDnsQueries}
+                                    topQueriedDomains={stats.topQueriedDomains}
+                                    refreshButton={renderCardRefreshButton('queriedDomains')}
+                                />
+                            </div>
 
-                    <div className="col-lg-6">
-                        <UpstreamAvgTime
-                            subtitle={subtitle}
-                            topUpstreamsAvgTime={stats.topUpstreamsAvgTime}
-                            refreshButton={refreshButton}
-                        />
+                            <div className="adm-g6">
+                                <BlockedDomains
+                                    subtitle={subtitle}
+                                    topBlockedDomains={stats.topBlockedDomains}
+                                    blockedFiltering={stats.numBlockedFiltering}
+                                    replacedSafebrowsing={stats.numReplacedSafebrowsing}
+                                    replacedSafesearch={stats.numReplacedSafesearch}
+                                    replacedParental={stats.numReplacedParental}
+                                    refreshButton={renderCardRefreshButton('blockedDomains')}
+                                />
+                            </div>
+
+                            <div className="adm-g6">
+                                <UpstreamResponses
+                                    subtitle={subtitle}
+                                    topUpstreamsResponses={stats.topUpstreamsResponses}
+                                    refreshButton={renderCardRefreshButton('upstreamResponses')}
+                                />
+                            </div>
+
+                            <div className="adm-g6">
+                                <UpstreamAvgTime
+                                    subtitle={subtitle}
+                                    topUpstreamsAvgTime={stats.topUpstreamsAvgTime}
+                                    refreshButton={renderCardRefreshButton('upstreamAvgTime')}
+                                />
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}
-        </>
+        </div>
     );
 };
 

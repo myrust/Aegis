@@ -1,7 +1,6 @@
 import { handleActions } from 'redux-actions';
 
 import * as actions from '../actions';
-import { areEqualVersions } from '../helpers/version';
 import { STANDARD_DNS_PORT, STANDARD_WEB_PORT } from '../helpers/constants';
 
 const dashboard = handleActions(
@@ -54,59 +53,6 @@ const dashboard = handleActions(
                 protectionDisabledDuration,
             };
 
-            return newState;
-        },
-
-        [actions.getVersionRequest.toString()]: (state: any) => ({
-            ...state,
-            processingVersion: true,
-        }),
-        [actions.getVersionFailure.toString()]: (state: any) => ({
-            ...state,
-            processingVersion: false,
-        }),
-        [actions.getVersionSuccess.toString()]: (state: any, { payload }: any) => {
-            const currentVersion = state.dnsVersion === 'undefined' ? 0 : state.dnsVersion;
-
-            if (!payload.disabled && !areEqualVersions(currentVersion, payload.new_version)) {
-                const {
-                    announcement_url: announcementUrl,
-                    new_version: newVersion,
-                    can_autoupdate: canAutoUpdate,
-                } = payload;
-
-                const newState = {
-                    ...state,
-                    announcementUrl,
-                    newVersion,
-                    canAutoUpdate,
-                    isUpdateAvailable: true,
-                    processingVersion: false,
-                    checkUpdateFlag: !payload.disabled,
-                };
-                return newState;
-            }
-
-            return {
-                ...state,
-                processingVersion: false,
-                checkUpdateFlag: !payload.disabled,
-            };
-        },
-
-        [actions.getUpdateRequest.toString()]: (state: any) => ({
-            ...state,
-            processingUpdate: true,
-        }),
-        [actions.getUpdateFailure.toString()]: (state: any) => ({
-            ...state,
-            processingUpdate: false,
-        }),
-        [actions.getUpdateSuccess.toString()]: (state: any) => {
-            const newState = {
-                ...state,
-                processingUpdate: false,
-            };
             return newState;
         },
 

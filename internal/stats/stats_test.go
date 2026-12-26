@@ -127,6 +127,12 @@ func TestStats(t *testing.T) {
 			NumReplacedSafesearch:   0,
 			NumReplacedParental:     0,
 			AvgProcessingTime:       0.123456,
+			NumSingboxReject:        0,
+			NumSingboxWARP:          0,
+			NumSingboxDirect:        0,
+			SingboxReject:           make([]uint64, 24),
+			SingboxWARP:             make([]uint64, 24),
+			SingboxDirect:           make([]uint64, 24),
 		}
 
 		for _, e := range entries {
@@ -163,6 +169,9 @@ func TestStats(t *testing.T) {
 			BlockedFiltering:      _24zeroes[:],
 			ReplacedSafebrowsing:  _24zeroes[:],
 			ReplacedParental:      _24zeroes[:],
+			SingboxReject:         _24zeroes[:],
+			SingboxWARP:           _24zeroes[:],
+			SingboxDirect:         _24zeroes[:],
 		}
 
 		req = httptest.NewRequest(http.MethodGet, "/control/stats", nil)

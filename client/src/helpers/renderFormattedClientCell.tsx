@@ -26,6 +26,18 @@ const getFormattedWhois = (whois: any) => {
 };
 
 /**
+ * Checks if an IP is within common local container subnets (Incus / LXD, Docker, Podman).
+ */
+export const isContainerIp = (ip: string): boolean => {
+    if (!ip || typeof ip !== 'string') {
+        return false;
+    }
+    // Incus/LXD standard bridges: 10.88.x.x, 10.10.x.x, 10.0.x.x
+    // Docker default bridges: 172.17.x.x - 172.31.x.x
+    return /^10\.(88|10|0|1)\./.test(ip) || /^172\.(1[7-9]|2[0-9]|3[0-1])\./.test(ip);
+};
+
+/**
  * @param {string} value
  * @param {object} info
  * @param {string} info.name
@@ -65,8 +77,26 @@ export const renderFormattedClientCell = (value: any, info: any, isDetailed = fa
         }
     }
 
+    const isContainer = isContainerIp(value);
+
     return (
-        <div className="logs__text logs__text--client mw-100" title={value}>
+        <div className="logs__text logs__text--client mw-100 d-inline-flex align-items-center flex-wrap" title={value}>
+            {isContainer && (
+                <span
+                    className="badge badge-info mr-1"
+                    style={{
+                        backgroundColor: '#206bc4',
+                        color: '#fff',
+                        fontSize: '0.62rem',
+                        padding: '1px 4px',
+                        borderRadius: '3px',
+                        fontWeight: 600,
+                        lineHeight: '1.2',
+                    }}
+                    title="本地容器环境 (Incus / Docker)">
+                    容器
+                </span>
+            )}
             <Link to={`logs?search="${encodeURIComponent(value)}"`}>{nameContainer}</Link>
             {whoisContainer}
         </div>

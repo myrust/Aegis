@@ -562,6 +562,8 @@ func (web *webAPI) finalizeInstall(
 	web.conf.firstRun = false
 	web.conf.BindAddr = netip.AddrPortFrom(req.Web.IP, req.Web.Port)
 
+	initSingbox(ctx, web.baseLogger, web.conf.workDir)
+
 	web.registerControlHandlers()
 
 	aghhttp.OK(ctx, l, w)

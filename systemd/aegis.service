@@ -1,0 +1,23 @@
+[Unit]
+Description=Aegis Security Gateway (AdGuard Home + sing-box)
+Documentation=https://github.com/AdguardTeam/AdGuardHome
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Runs as root: needs CAP_NET_ADMIN for the TUN device and nftables, and
+# writes its data dir directly.  Keep this unit minimal -- no hardening
+# restrictions that strip root's implicit capabilities.
+ExecStart=/opt/aegis/aegis --work-dir /opt/aegis --config /opt/aegis/AdGuardHome.yaml --web-addr 0.0.0.0:8080
+WorkingDirectory=/opt/aegis
+# First-run install wizard port; the web UI itself is pinned to 8080 by
+# --web-addr and later by http.addresses in the config.
+Environment=ADGUARD_HOME_DEFAULT_WEB_PORT=8080
+Restart=on-failure
+RestartSec=3
+LimitNPROC=512
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

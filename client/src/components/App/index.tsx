@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { HashRouter, Route } from 'react-router-dom';
 import LoadingBar from 'react-redux-loading-bar';
@@ -13,18 +13,17 @@ import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 import Toasts from '../Toasts';
 import Footer from '../ui/Footer';
 import Status from '../ui/Status';
-import UpdateTopline from '../ui/UpdateTopline';
-import UpdateOverlay from '../ui/UpdateOverlay';
 import EncryptionTopline from '../ui/EncryptionTopline';
 import Icons from '../ui/Icons';
 import i18n from '../../i18n';
 
 import Loading from '../ui/Loading';
-import { FILTERS_URLS, MENU_URLS, SETTINGS_URLS, THEMES } from '../../helpers/constants';
+import { FILTERS_URLS, MENU_URLS, OVERVIEW_URLS, SETTINGS_URLS, THEMES } from '../../helpers/constants';
 
 import { getLogsUrlParams, setHtmlLangAttr, setUITheme } from '../../helpers/helpers';
 
-import Header from '../Header';
+import Sidebar from '../Sidebar';
+import TopNav from '../TopNav';
 
 import { getDnsStatus, getTimerStatus } from '../../actions';
 
@@ -42,6 +41,9 @@ import DnsRewrites from '../../containers/DnsRewrites';
 import CustomRules from '../../containers/CustomRules';
 
 import Services from '../Filters/Services';
+import Singbox from '../Settings/Singbox';
+import Firewall from '../Settings/Firewall';
+import Overview from '../Overview';
 
 import Logs from '../Logs';
 import ProtectionTimer from '../ProtectionTimer';
@@ -52,6 +54,10 @@ const ROUTES = [
         path: MENU_URLS.root,
         component: Dashboard,
         exact: true,
+    },
+    {
+        path: OVERVIEW_URLS.overview,
+        component: Overview,
     },
     {
         path: [`${MENU_URLS.logs}${getLogsUrlParams(':search?', ':response_status?')}`, MENU_URLS.logs],
@@ -82,6 +88,14 @@ const ROUTES = [
         component: Clients,
     },
     {
+        path: SETTINGS_URLS.singbox,
+        component: Singbox,
+    },
+    {
+        path: SETTINGS_URLS.firewall,
+        component: Firewall,
+    },
+    {
         path: FILTERS_URLS.dns_blocklists,
         component: DnsBlocklist,
     },
@@ -105,7 +119,36 @@ const ROUTES = [
 
 const App = () => {
     const dispatch = useDispatch();
-    const { language, isCoreRunning, isUpdateAvailable, processing, theme } = useSelector<
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+        try {
+            return localStorage.getItem('aegis_sidebar_collapsed') === 'true';
+        } catch {
+            return false;
+        }
+    });
+
+    const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+        try {
+            const saved = localStorage.getItem('aegis_sidebar_width');
+            const num = saved ? parseInt(saved, 10) : 260;
+            return Number.isNaN(num) ? 260 : Math.min(Math.max(num, 180), 450);
+        } catch {
+            return 260;
+        }
+    });
+
+    const handleToggleCollapse = (forceState?: boolean) => {
+        setIsSidebarCollapsed((prev) => {
+            const next = typeof forceState === 'boolean' ? forceState : !prev;
+            try {
+                localStorage.setItem('aegis_sidebar_collapsed', String(next));
+            } catch { /* localStorage unavailable — ignore */ }
+            return next;
+        });
+    };
+
+    const { language, isCoreRunning, processing, theme } = useSelector<
         RootState,
         RootState['dashboard']
     >((state) => state.dashboard, shallowEqual);
@@ -114,8 +157,6 @@ const App = () => {
         (state) => state.encryption,
         shallowEqual,
     );
-
-    const updateAvailable = isCoreRunning && isUpdateAvailable;
 
     useEffect(() => {
         dispatch(getDnsStatus());
@@ -186,42 +227,47 @@ const App = () => {
 
     return (
         <HashRouter hashType="noslash">
-            {updateAvailable && (
-                <>
-                    <UpdateTopline />
-
-                    <UpdateOverlay />
-                </>
-            )}
-
             {!processingEncryption && <EncryptionTopline />}
 
             <LoadingBar className="loading-bar" updateTime={1000} />
 
-            <Header />
+            <div className={`aegis-app-shell ${isSidebarCollapsed ? 'aegis-app-shell--collapsed' : ''}`}>
+                <Sidebar
+                    isOpen={isSidebarOpen}
+                    onClose={() => setIsSidebarOpen(false)}
+                    isCollapsed={isSidebarCollapsed}
+                    onToggleCollapse={handleToggleCollapse}
+                    width={sidebarWidth}
+                    onWidthChange={setSidebarWidth}
+                />
 
-            <ProtectionTimer />
+                <div className="aegis-main-shell">
+                    <TopNav onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
-            <div className="container container--wrap pb-5 pt-5">
-                {processing && <Loading />}
+                    <ProtectionTimer />
 
-                {!isCoreRunning && (
-                    <div className="row row-cards">
-                        <div className="col-lg-12">
-                            <Status reloadPage={reloadPage} message="dns_start" />
+                    <div className="aegis-main-content">
+                        {processing && <Loading />}
 
-                            <Loading />
-                        </div>
+                        {!isCoreRunning && (
+                            <div className="row row-cards">
+                                <div className="col-lg-12">
+                                    <Status reloadPage={reloadPage} message="dns_start" />
+
+                                    <Loading />
+                                </div>
+                            </div>
+                        )}
+                        {!processing &&
+                            isCoreRunning &&
+                            ROUTES.map((route, index) => (
+                                <Route key={index} exact={route.exact} path={route.path} component={route.component} />
+                            ))}
                     </div>
-                )}
-                {!processing &&
-                    isCoreRunning &&
-                    ROUTES.map((route, index) => (
-                        <Route key={index} exact={route.exact} path={route.path} component={route.component} />
-                    ))}
-            </div>
 
-            <Footer />
+                    <Footer />
+                </div>
+            </div>
 
             <Toasts />
 

@@ -215,6 +215,12 @@ export type StatsData = {
     numReplacedParental: number;
     numReplacedSafebrowsing: number;
     numReplacedSafesearch: number;
+    numSingboxReject?: number;
+    numSingboxWARP?: number;
+    numSingboxDirect?: number;
+    singboxReject?: number[];
+    singboxWARP?: number[];
+    singboxDirect?: number[];
     avgProcessingTime: number;
     timeUnits: string;
     enabled: boolean;
@@ -623,6 +629,12 @@ export const initialState: RootState = {
         numReplacedParental: 0,
         numReplacedSafebrowsing: 0,
         numReplacedSafesearch: 0,
+        numSingboxReject: 0,
+        numSingboxWARP: 0,
+        numSingboxDirect: 0,
+        singboxReject: [],
+        singboxWARP: [],
+        singboxDirect: [],
         avgProcessingTime: 0,
         timeUnits: TIME_UNITS.HOURS,
         enabled: true,

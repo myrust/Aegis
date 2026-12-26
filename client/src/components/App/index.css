@@ -1,150 +1,366 @@
 :root {
-    --black: #131313;
-    --bgcolor: #f5f7fb;
-    --mcolor: #495057;
-    --scolor: rgba(74, 74, 74, 0.7);
-    --border-color: rgba(0, 40, 100, 0.12);
-    --header-bgcolor: #fff;
-    --card-bgcolor: #fff;
-    --card-border-color: rgba(0, 40, 100, 0.12);
-    --ctrl-bgcolor: #fff;
-    --ctrl-select-bgcolor: rgba(69, 79, 94, 0.12);
-    --ctrl-dropdown-color: #212529;
-    --ctrl-dropdown-bgcolor-focus: #f8f9fa;
-    --ctrl-dropdown-color-focus: #16181b;
-    --btn-success-bgcolor: #5eba00;
-    --form-disabled-bgcolor: #f8f9fa;
-    --form-disabled-color: #495057;
-    --rt-nodata-bgcolor: rgba(255, 255, 255, 0.8);
-    --rt-nodata-color: rgba(0, 0, 0, 0.5);
-    --modal-overlay-bgcolor: rgba(255, 255, 255, 0.75);
-    --logs__table-bgcolor: #fff;
-    --logs__row--blue-bgcolor: #e5effd;
-    --logs__row--white-bgcolor: #fff;
-    --detailed-info-color: #888888;
-    --yellow-pale: rgba(247, 181, 0, 0.1);
-    --green79: #67b279;
-    --gray-a5: #a5a5a5;
-    --gray-d8: #d8d8d8;
-    --gray-f3: #f3f3f3;
-    --loading-bg: rgba(255, 255, 255, 0.48);
-    --font-family-monospace: Monaco, Menlo, 'Ubuntu Mono', Consolas, source-code-pro, monospace;
+    --black: #0f2830;
+    --bgcolor: #eef4f6;
+    --mcolor: #0f2830;
+    --scolor: #3e6272;
+    --border-color: #d8e6ea;
+    --header-bgcolor: #ffffff;
+    --card-bgcolor: #ffffff;
+    --card-border-color: #d8e6ea;
+    --ctrl-bgcolor: #ffffff;
+    --ctrl-select-bgcolor: #e2ecef;
+    --ctrl-dropdown-color: #0f2830;
+    --ctrl-dropdown-bgcolor-focus: #e2ecef;
+    --ctrl-dropdown-color-focus: #0f2830;
+    --btn-success-bgcolor: #007a6c;
+    --form-disabled-bgcolor: #e2ecef;
+    --form-disabled-color: #5c7787;
+    --rt-nodata-bgcolor: rgba(255, 255, 255, 0.9);
+    --rt-nodata-color: #3e6272;
+    --modal-overlay-bgcolor: rgba(26, 32, 54, 0.45);
+    --logs__table-bgcolor: #ffffff;
+    --logs__row--blue-bgcolor: #dcecfa;
+    --logs__row--white-bgcolor: #ffffff;
+    --detailed-info-color: #3e6272;
+    --yellow-pale: rgba(255, 184, 0, 0.12);
+    --green79: #007a6c;
+    --gray-a5: #5c7787;
+    --gray-d8: #b8ced6;
+    --gray-f3: #e2ecef;
+    --loading-bg: rgba(255, 255, 255, 0.65);
+    --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --font-size-disable-autozoom: 1rem;
-    --alert-message-color: #24426c;
-    --alert-message-border: #cbdbf2;
-    --alert-message-bg: #dae5f5;
-    --checkbox-bg: #e2e2e2;
+    --alert-message-color: #004085;
+    --alert-message-border: #9fc6f0;
+    --alert-message-bg: #dcecfa;
+    --checkbox-bg: #d8e6ea;
     --radio-bg: #ffffff;
 }
 
+/* High Contrast & Crisp Dark Theme */
 [data-theme='dark'] {
-    --black: #ffffff;
-    --bgcolor: #131313;
-    --mcolor: #e6e6e6;
-    --scolor: #a5a5a5;
-    --header-bgcolor: #131313;
-    --border-color: #222;
-    --card-bgcolor: #1c1c1c;
-    --card-border-color: #3d3d3d;
-    --ctrl-bgcolor: #1c1c1c;
-    --ctrl-select-bgcolor: #3d3d3d;
-    --ctrl-dropdown-color: #fff;
-    --ctrl-dropdown-bgcolor-focus: #000;
-    --ctrl-dropdown-color-focus: #fff;
-    --btn-success-bgcolor: #67b279;
-    --form-disabled-bgcolor: #2d2d2d;
-    --form-disabled-color: #a5a5a5;
-    --logs__text-color: #f3f3f3;
-    --rt-nodata-bgcolor: #1c1c1c;
-    --rt-nodata-color: #fff;
-    --modal-overlay-bgcolor: rgba(19, 19, 19, 0.75);
-    --logs__table-bgcolor: #3d3d3d;
-    --logs__row--blue-bgcolor: #467fcf;
-    --logs__row--white-bgcolor: #1c1c1c;
-    --detailed-info-color: #fff;
-    --gray300: #f3f3f3;
-    --loading-bg: #131313;
-    --alert-message-color: #e6e6e6;
-    --alert-message-border: #363648;
-    --alert-message-bg: #363648;
-    --checkbox-bg: #a4a4a4;
-    --radio-bg: #a4a4a4;
+    --black: #e8f4f8;
+    --bgcolor: #020b14; /* aligned with .adm dark canvas */
+    --mcolor: #e8f4f8;
+    --scolor: #7fb8cc;
+    --header-bgcolor: #091929; /* aligned with .adm dark panel */
+    --border-color: #0d2237;
+    --card-bgcolor: #091929;
+    --card-border-color: #0d2237;
+    --ctrl-bgcolor: #091929;
+    --ctrl-select-bgcolor: #0d2237;
+    --ctrl-dropdown-color: #e8f4f8;
+    --ctrl-dropdown-bgcolor-focus: #0d2237;
+    --ctrl-dropdown-color-focus: #e8f4f8;
+    --btn-success-bgcolor: #00e5c8;
+    --form-disabled-bgcolor: #0d2237;
+    --form-disabled-color: #6fa3b8;
+    --logs__text-color: #e8f4f8;
+    --rt-nodata-bgcolor: #091929;
+    --rt-nodata-color: #7fb8cc;
+    --modal-overlay-bgcolor: rgba(6, 6, 16, 0.85);
+    --logs__table-bgcolor: #091929;
+    --logs__row--blue-bgcolor: #0a2a4a;
+    --logs__row--white-bgcolor: #020b14;
+    --detailed-info-color: #a5c4d1;
+    --gray300: #d8e6ea;
+    --loading-bg: #020b14;
+    --alert-message-color: #9fc6f0;
+    --alert-message-border: #0d2237;
+    --alert-message-bg: #0a2a4a;
+    --checkbox-bg: #475569;
+    --radio-bg: #475569;
+}
+
+/* Dark Mode Contrast Boosters */
+[data-theme='dark'] .text-muted {
+    color: var(--scolor) !important;
+}
+
+[data-theme='dark'] .card-subtitle {
+    color: var(--scolor) !important;
+}
+
+[data-theme='dark'] .table th {
+    color: var(--detailed-info-color) !important;
+    border-bottom-color: var(--border-color) !important;
+}
+
+[data-theme='dark'] .table td {
+    border-top-color: var(--border-color) !important;
+}
+
+[data-theme='dark'] .badge-light {
+    background-color: var(--border-color) !important;
+    color: var(--mcolor) !important;
+}
+
+[data-theme='dark'] code {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #3399ff !important;
+}
+
+[data-theme='dark'] .form-control {
+    background-color: var(--ctrl-bgcolor) !important;
+    border-color: var(--border-color) !important;
+    color: var(--black) !important;
+}
+
+[data-theme='dark'] .form-control:focus {
+    border-color: var(--btn-success-bgcolor) !important;
+    background-color: var(--ctrl-bgcolor) !important;
 }
 
 body {
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bgcolor);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Disable Auto Zoom in Input - Safari on iPhone https://stackoverflow.com/a/6394497 */
+/* Global App Shell Layout */
+.aegis-app-shell {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--bgcolor);
+    width: 100%;
+}
+
+.aegis-main-shell {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bgcolor);
+}
+
+.aegis-main-content {
+    flex: 1;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0.75rem 1rem 2rem 1rem;
+}
+
+@media (max-width: 991px) {
+    .aegis-main-content {
+        padding: 0.5rem 0.5rem 1.5rem 0.5rem;
+    }
+}
+
+/* Override Tabler Strict Fixed Widths */
+.container,
+.container--wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    min-height: auto !important;
+}
+
+/* Modern Card Redesign */
+.card {
+    border-radius: 16px !important;
+    border: 1px solid var(--card-border-color) !important;
+    background-color: var(--card-bgcolor) !important;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    margin-bottom: 0.75rem !important;
+    overflow: hidden;
+}
+
+[data-theme='dark'] .card {
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+.card-header {
+    border-bottom: 1px solid var(--border-color) !important;
+    background: transparent !important;
+    padding: 1.25rem 1.5rem !important;
+}
+
+.card-title {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    color: var(--black) !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.card-subtitle {
+    color: var(--scolor) !important;
+    font-size: 0.875rem !important;
+}
+
+.card-body {
+    padding: 0.9rem 1rem !important;
+}
+
+/* High Contrast Buttons (Clear on both Light and Dark) */
+.btn {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    padding: 0.5rem 1.2rem !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.btn-pill,
+.btn-capsule {
+    border-radius: 24px !important;
+    padding: 0.55rem 1.5rem !important;
+}
+
+.btn-success {
+    background-color: transparent !important;
+    border-color: var(--btn-success-bgcolor) !important;
+    color: var(--btn-success-bgcolor) !important;
+}
+
+.btn-success:hover {
+    background-color: var(--btn-success-bgcolor) !important;
+    border-color: var(--btn-success-bgcolor) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 229, 200, 0.3) !important;
+}
+
+.btn-primary {
+    background-color: #0066ff !important;
+    border-color: #0066ff !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover {
+    background-color: #0047b3 !important;
+    border-color: #0047b3 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3) !important;
+}
+
+/* High Contrast Refresh & Outline Buttons in White & Dark Themes */
+.btn-outline-primary {
+    color: #0066ff !important;
+    border: 1.5px solid #0066ff !important;
+    background-color: rgba(0, 102, 255, 0.08) !important;
+    font-weight: 700 !important;
+}
+
+.btn-outline-primary:hover {
+    color: #ffffff !important;
+    background-color: #0066ff !important;
+    border-color: #0066ff !important;
+    box-shadow: 0 2px 8px rgba(0, 102, 255, 0.3) !important;
+}
+
+[data-theme='dark'] .btn-outline-primary {
+    color: #3399ff !important;
+    border: 1.5px solid #3399ff !important;
+    background-color: rgba(51, 153, 255, 0.12) !important;
+    font-weight: 700 !important;
+}
+
+[data-theme='dark'] .btn-outline-primary:hover {
+    color: #0a0e17 !important;
+    background-color: #3399ff !important;
+    border-color: #3399ff !important;
+    box-shadow: 0 2px 10px rgba(51, 153, 255, 0.4) !important;
+}
+
+/* Card Action Refresh Buttons */
+.btn-icon.btn-outline-primary {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+}
+
+.btn-icon.btn-outline-primary svg {
+    stroke: currentColor !important;
+    fill: none !important;
+    width: 14px !important;
+    height: 14px !important;
+}
+
+/* Modern Form Inputs */
+.form-control {
+    border-radius: 8px !important;
+    border: 1px solid var(--border-color) !important;
+    background-color: var(--ctrl-bgcolor) !important;
+    color: var(--black) !important;
+    padding: 0.6rem 0.85rem !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.form-control:focus {
+    border-color: var(--btn-success-bgcolor) !important;
+    box-shadow: 0 0 0 3px rgba(0, 229, 200, 0.2) !important;
+    background-color: var(--ctrl-bgcolor) !important;
+    color: var(--black) !important;
+}
+
+/* Page Header & Title */
+.page-header {
+    margin-bottom: 0.9rem !important;
+}
+
+.page-title {
+    font-size: 1.6rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--black) !important;
+}
+
+.page-subtitle {
+    font-size: 0.925rem !important;
+    color: var(--scolor) !important;
+    margin-top: 0.35rem !important;
+}
+
+/* Modern Tables */
+.table {
+    color: var(--black) !important;
+}
+
+.table thead th {
+    border-top: none !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    font-size: 0.75rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--scolor) !important;
+    background-color: transparent !important;
+    font-weight: 700 !important;
+    padding: 0.85rem 1rem !important;
+}
+
+.table tbody td {
+    padding: 0.95rem 1rem !important;
+    border-top: 1px solid var(--border-color) !important;
+    vertical-align: middle !important;
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--ctrl-select-bgcolor) !important;
+}
+
+/* Badges */
+.badge {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    padding: 0.35em 0.7em !important;
+}
+
+/* Disable Auto Zoom in Input - Safari on iPhone */
 @media screen and (max-width: 767px) {
     input,
     select,
     textarea {
         font-size: var(--font-size-disable-autozoom);
     }
-}
-
-.status {
-    margin-top: 30px;
-}
-
-.container--wrap {
-    min-height: calc(100vh - 372px);
-}
-
-@media screen and (min-width: 768px) {
-    .container--wrap {
-        min-height: calc(100vh - 168px);
-    }
-}
-
-@media screen and (min-width: 992px) {
-    .container--wrap {
-        min-height: calc(100vh - 187px);
-    }
-}
-
-.loading-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 103;
-    height: 3px;
-    background: linear-gradient(45deg, rgba(99, 125, 120, 1) 0%, rgba(88, 177, 101, 1) 100%);
-}
-
-.modal-body--medium {
-    max-height: 20rem;
-    overflow-y: auto;
-}
-
-.modal-body--filters {
-    max-height: 600px;
-    overflow-y: auto;
-}
-
-.modal-body__item:not(:first-child) {
-    padding-top: 1.5rem;
-}
-
-.font-monospace {
-    font-family: var(--font-family-monospace);
-}
-
-.mw-75 {
-    max-width: 75% !important;
-}
-
-.cursor--not-allowed {
-    cursor: not-allowed;
-}
-
-.ReactModal__Body--open {
-    overflow: hidden;
-}
-
-a.btn-success.disabled {
-    color: #fff;
 }

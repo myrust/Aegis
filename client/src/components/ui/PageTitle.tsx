@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 
 import './PageTitle.css';
 
@@ -10,13 +11,13 @@ interface PageTitleProps {
 }
 
 const PageTitle = ({ title, subtitle, children, containerClass }: PageTitleProps) => (
-    <div className="page-header">
-        <div className={containerClass}>
-            <h1 className="page-title pr-2">{title}</h1>
-            {children}
+    <div className={classNames('page-header', containerClass)}>
+        <div className="page-header__left">
+            <h1 className="page-title">{title}</h1>
+            {subtitle && <div className="page-subtitle text-muted">{subtitle}</div>}
         </div>
 
-        {subtitle && <div className="page-subtitle">{subtitle}</div>}
+        {children && <div className="page-header__actions">{children}</div>}
     </div>
 );
 

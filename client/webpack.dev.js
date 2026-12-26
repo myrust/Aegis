@@ -37,13 +37,21 @@ const getDevServerConfig = (proxyUrl = BASE_URL) => {
     const devServerPort = DEV_SERVER_PORT || port + 8000;
 
     return {
+        // Cloudflare Tunnel fronts this dev server under a remote
+        // hostname; allow requests whose Host header is that hostname
+        // instead of rejecting them with "Invalid Host header".
+        allowedHosts: 'all',
         hot: true,
         open: true,
         host: devServerHost,
         port: devServerPort,
-        proxy: {
-            [proxyUrl]: `http://${devServerHost}:${port}`,
-        },
+        // webpack-dev-server v5 only accepts an array of proxy entries.
+        proxy: [
+            {
+                context: [proxyUrl],
+                target: `http://${devServerHost}:${port}`,
+            },
+        ],
     };
 };
 

@@ -18,10 +18,8 @@ import {
     CHECK_TIMEOUT,
     STATUS_RESPONSE,
     SETTINGS_NAMES,
-    MANUAL_UPDATE_LINK,
     DISABLE_PROTECTION_TIMINGS,
 } from '../helpers/constants';
-import { areEqualVersions } from '../helpers/version';
 import { fetchRequest } from '../api/fetch';
 import { getTlsStatus } from './encryption';
 import apiClient from '../api/Api';
@@ -149,38 +147,6 @@ export const setProtectionTimerTime = (updatedTime: any) => async (dispatch: any
     dispatch(setDisableDurationTime({ timeToEnableProtection: updatedTime }));
 };
 
-export const getVersionRequest = createAction('GET_VERSION_REQUEST');
-export const getVersionFailure = createAction('GET_VERSION_FAILURE');
-export const getVersionSuccess = createAction('GET_VERSION_SUCCESS');
-
-export const getVersion =
-    (recheck = false) =>
-    async (dispatch: any, getState: any) => {
-        dispatch(getVersionRequest());
-        try {
-            const data = await apiClient.getGlobalVersion({ recheck_now: recheck });
-            dispatch(getVersionSuccess(data));
-
-            if (recheck) {
-                const { dnsVersion } = getState().dashboard;
-                const currentVersion = dnsVersion === 'undefined' ? 0 : dnsVersion;
-
-                if (data && !areEqualVersions(currentVersion, data.new_version)) {
-                    dispatch(addSuccessToast('updates_checked'));
-                } else {
-                    dispatch(addSuccessToast('updates_version_equal'));
-                }
-            }
-        } catch (error) {
-            dispatch(addErrorToast({ error: 'version_request_error' }));
-            dispatch(getVersionFailure());
-        }
-    };
-
-export const getUpdateRequest = createAction('GET_UPDATE_REQUEST');
-export const getUpdateFailure = createAction('GET_UPDATE_FAILURE');
-export const getUpdateSuccess = createAction('GET_UPDATE_SUCCESS');
-
 export const checkStatus = async (handleRequestSuccess: any, handleRequestError: any, attempts = 60) => {
     let timeout;
 
@@ -209,40 +175,6 @@ export const checkStatus = async (handleRequestSuccess: any, handleRequestError:
     } catch (_error) {
         rmTimeout(timeout);
         timeout = setTimeout(checkStatus, CHECK_TIMEOUT, handleRequestSuccess, handleRequestError, attempts - 1);
-    }
-};
-
-export const getUpdate = () => async (dispatch: any, getState: any) => {
-    const { dnsVersion, dnsStartTime } = getState().dashboard;
-
-    dispatch(getUpdateRequest());
-    const handleRequestError = () => {
-        const options = {
-            components: {
-                a: <a href={MANUAL_UPDATE_LINK} target="_blank" rel="noopener noreferrer" />,
-            },
-        };
-
-        dispatch(addNoticeToast({ error: 'update_failed', options }));
-        dispatch(getUpdateFailure());
-    };
-
-    const handleRequestSuccess = (response: any) => {
-        const responseVersion = response.data?.version;
-        const responseStartTime = response.data?.start_time;
-
-        if (dnsVersion !== responseVersion || dnsStartTime !== responseStartTime) {
-            dispatch(getUpdateSuccess());
-
-            window.location.reload();
-        }
-    };
-
-    try {
-        await apiClient.getUpdate();
-        checkStatus(handleRequestSuccess, handleRequestError);
-    } catch (error) {
-        handleRequestError();
     }
 };
 
@@ -309,7 +241,6 @@ export const getDnsStatus = () => async (dispatch: any) => {
         const runningStatus = dnsStatus && running;
         if (runningStatus === true) {
             dispatch(dnsStatusSuccess(dnsStatus));
-            dispatch(getVersion());
             dispatch(getTlsStatus());
             dispatch(getProfile());
         } else {

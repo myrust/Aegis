@@ -1,0 +1,185 @@
+/* Aegis Routing Rules Modern Design */
+
+/* Top Metrics Cards Grid (Reference: User Image 1) */
+.aegis-routing-page .row-cards {
+    margin-top: 0;
+}
+
+.aegis-singbox-cols > [class*='col-'] > .card {
+    margin-bottom: 0.75rem;
+}
+
+.aegis-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.aegis-metric-card {
+    background-color: var(--card-bgcolor);
+    border: 1px solid var(--card-border-color);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aegis-metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -2px rgba(0, 0, 0, 0.08);
+}
+
+.aegis-metric-card--active {
+    border-top: 3px solid #007a6c;
+}
+
+.aegis-metric-card--warp {
+    border-top: 3px solid #ffb800;
+}
+
+.aegis-metric-card--block {
+    border-top: 3px solid #0066ff;
+}
+
+.aegis-metric-card--direct {
+    border-top: 3px solid #7fb8cc;
+}
+
+.aegis-metric-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.aegis-metric-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--scolor);
+}
+
+.aegis-metric-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+.aegis-metric-pill--active {
+    background-color: rgba(0, 229, 200, 0.13);
+    color: #007a6c;
+}
+
+.aegis-metric-pill--inactive {
+    background-color: rgba(255, 60, 60, 0.13);
+    color: #ff3c3c;
+}
+
+.aegis-metric-pill--warp {
+    background-color: rgba(255, 184, 0, 0.13);
+    color: #ffb800;
+}
+
+.aegis-metric-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--black);
+    line-height: 1.2;
+    margin-bottom: 0.35rem;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.aegis-metric-sub {
+    font-size: 0.825rem;
+    color: var(--scolor);
+    line-height: 1.4;
+    min-height: 1.4rem;
+}
+
+/* Control Buttons Bar inside Card */
+.aegis-metric-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border-color);
+    min-height: 42px;
+}
+
+/* Domain Textarea */
+.aegis-domain-textarea {
+    font-family: var(--font-family-monospace);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    border-radius: 12px !important;
+    background-color: var(--ctrl-bgcolor);
+    padding: 1rem;
+    resize: vertical;
+}
+
+/* Rules Subscription Table */
+.aegis-sub-table {
+    margin-bottom: 0;
+}
+
+.aegis-sub-table-url {
+    max-width: 380px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+    font-family: var(--font-family-monospace);
+    font-size: 0.825rem;
+    color: var(--scolor);
+}
+
+/* Add Subscription Box */
+.aegis-add-sub-box {
+    background-color: var(--ctrl-select-bgcolor);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.25rem;
+    border: 1px dashed var(--border-color);
+}
+
+/* Sticky Action Bar */
+.aegis-sticky-save-bar {
+    position: sticky;
+    bottom: 1rem;
+    z-index: 99;
+    background: var(--card-bgcolor);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    border-radius: 16px;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    backdrop-filter: blur(8px);
+}
+
+[data-theme='dark'] .aegis-sticky-save-bar {
+    box-shadow: 0 8px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* 出口连通性检测 — 主题化容器(替代白底 bg-light,暗色/亮色主题均协调) */
+.aegis-check-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    background-color: var(--ctrl-bgcolor);
+    border: 1px solid var(--border-color);
+}

@@ -55,10 +55,10 @@ export const STATS_NAMES = {
 };
 
 export const STATUS_COLORS = {
-    blue: '#467fcf',
-    red: '#cd201f',
-    green: '#5eba00',
-    yellow: '#f1c40f',
+    blue: 'var(--adm-cyan, #007a6c)',
+    red: 'var(--adm-danger, #e15b64)',
+    green: 'var(--adm-mint, #0052cc)',
+    yellow: 'var(--adm-warn, #d19702)',
 };
 
 export const REPOSITORY = {
@@ -143,12 +143,18 @@ export const MENU_URLS = {
     guide: '/guide',
 };
 
+export const OVERVIEW_URLS = {
+    overview: '/overview',
+};
+
 export const SETTINGS_URLS = {
     encryption: '/encryption',
     dhcp: '/dhcp',
     dns: '/dns',
     settings: '/settings',
     clients: '/clients',
+    singbox: '/outbounds',
+    firewall: '/firewall',
 };
 
 export const FILTERS_URLS = {

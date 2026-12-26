@@ -21,7 +21,9 @@ import (
 	"github.com/AdguardTeam/AdGuardHome/internal/dnsforward"
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering"
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering/rulelist"
+	"github.com/AdguardTeam/AdGuardHome/internal/firewall"
 	"github.com/AdguardTeam/AdGuardHome/internal/schedule"
+	"github.com/AdguardTeam/AdGuardHome/internal/singbox"
 	"github.com/AdguardTeam/dnsproxy/proxy"
 	"github.com/AdguardTeam/golibs/errors"
 	"github.com/AdguardTeam/golibs/logutil/slogutil"
@@ -145,6 +147,12 @@ type configuration struct {
 	Log *configmgr.LogConfig `yaml:"log"`
 
 	OSConfig *osConfig `yaml:"os"`
+
+	// Singbox is a block with sing-box configuration settings.
+	Singbox *singbox.Config `yaml:"singbox"`
+
+	// Firewall is a block with host-kernel nftables fallback rules.
+	Firewall *firewall.Config `yaml:"firewall"`
 
 	sync.RWMutex `yaml:"-"`
 
@@ -336,6 +344,20 @@ var config = &configuration{
 		Enabled: false,
 		URL:     "https://adguardteam.github.io/HostlistsRegistry/assets/filter_2.txt",
 		Name:    "AdAway Default Blocklist",
+	}, {
+		// HaGeZi's Threat Intelligence Feeds: malware, phishing, botnet C2,
+		// and cryptojacking domains with a low false-positive rate.
+		ID:      3,
+		Enabled: true,
+		URL:     "https://adguardteam.github.io/HostlistsRegistry/assets/filter_44.txt",
+		Name:    "HaGeZi's Threat Intelligence Feeds (恶意软件/钓鱼/僵尸网络C2/挖矿域名拦截)",
+	}, {
+		// URLHaus Malicious URL Blocklist: domains currently serving malware
+		// payloads, updated every few hours from abuse.ch.
+		ID:      4,
+		Enabled: true,
+		URL:     "https://adguardteam.github.io/HostlistsRegistry/assets/filter_11.txt",
+		Name:    "URLHaus Malicious URL Blocklist (活跃木马分发域名拦截)",
 	}},
 	Filtering: &filtering.Config{
 		ProtectionEnabled:  true,
@@ -397,6 +419,8 @@ var config = &configuration{
 		},
 	},
 	OSConfig:      &osConfig{},
+	Singbox:       &singbox.Config{},
+	Firewall:      &firewall.Config{},
 	SchemaVersion: configmigrate.LastSchemaVersion,
 	Theme:         ThemeAuto,
 }

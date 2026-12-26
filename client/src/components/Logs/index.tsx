@@ -26,6 +26,7 @@ import { getLogsConfig, resetFilteredLogs, setFilteredLogs, toggleDetailedLogs }
 import InfiniteTable from './InfiniteTable';
 import './Logs.css';
 import { BUTTON_PREFIX } from './Cells/helpers';
+import { loadRoutingConfig } from '../../helpers/routingHelper';
 
 import AnonymizerNotification from './AnonymizerNotification';
 import { RootState } from '../../initialState';
@@ -111,6 +112,10 @@ const Logs = () => {
     const [isLoading, setIsLoading] = useState(false);
 
     const closeModal = () => setModalOpened(false);
+
+    useEffect(() => {
+        loadRoutingConfig();
+    }, []);
 
     useEffect(() => {
         (async () => {

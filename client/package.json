@@ -6,7 +6,7 @@
     "build-dev": "cross-env NODE_ENV=development BUILD_ENV=dev webpack --config webpack.dev.js",
     "build-prod": "cross-env BUILD_ENV=prod webpack --config webpack.prod.js",
     "watch": "cross-env BUILD_ENV=dev webpack --config webpack.dev.js --watch",
-    "watch:hot": "cross-env BUILD_ENV=dev webpack-dev-server --config webpack.dev.js",
+    "watch:hot": "cross-env BUILD_ENV=dev DEV_SERVER_PORT=3000 webpack-dev-server --config webpack.dev.js",
     "lint": "eslint --ext .ts,.tsx src",
     "lint:fix": "eslint --ext .ts,.tsx src --fix",
     "test": "vitest --run",

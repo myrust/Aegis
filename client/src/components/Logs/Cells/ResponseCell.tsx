@@ -4,11 +4,13 @@ import classNames from 'classnames';
 import React from 'react';
 import { getRulesToFilterList, formatElapsedMs, getFilterNames, getServiceName } from '../../../helpers/helpers';
 import { FILTERED_STATUS, FILTERED_STATUS_TO_META_MAP } from '../../../helpers/constants';
+import { checkDomainRouting } from '../../../helpers/routingHelper';
 
 import IconTooltip from './IconTooltip';
 import { RootState } from '../../../initialState';
 
 interface ResponseCellProps {
+    domain?: string;
     elapsedMs: string;
     originalResponse?: unknown[];
     reason: string;
@@ -24,13 +26,14 @@ interface ResponseCellProps {
 }
 
 const ResponseCell = ({
+    domain,
     elapsedMs,
-    originalResponse,
+    originalResponse = [],
     reason,
     response,
     status,
     upstream,
-    rules,
+    rules = [],
     service_name,
     cached,
 }: ResponseCellProps) => {
@@ -57,6 +60,43 @@ const ResponseCell = ({
 
     const boldStatusLabel = <span className="font-weight-bold">{statusLabel}</span>;
 
+    const route = isBlocked ? 'REJECT' : checkDomainRouting(domain || '');
+
+    const routingBadge = isBlocked ? (
+        <span
+            className="badge badge-danger mr-1"
+            style={{ fontSize: '0.68rem', padding: '1px 5px', borderRadius: '3px', fontWeight: 600 }}
+            title="出站阻断 (REJECT)">
+            REJECT
+        </span>
+    ) : route === 'WARP' ? (
+        <span
+            className="badge mr-1 text-white"
+            style={{
+                backgroundColor: '#f6821f',
+                fontSize: '0.68rem',
+                padding: '1px 5px',
+                borderRadius: '3px',
+                fontWeight: 600,
+            }}
+            title="WARP 出口分流代理">
+            WARP
+        </span>
+    ) : (
+        <span
+            className="badge badge-secondary mr-1"
+            style={{
+                fontSize: '0.68rem',
+                padding: '1px 5px',
+                borderRadius: '3px',
+                fontWeight: 600,
+                opacity: 0.85,
+            }}
+            title="常规流量直连出站 (DIRECT)">
+            DIRECT
+        </span>
+    );
+
     const renderResponses = (responseArr: any) => {
         if (!responseArr || responseArr.length === 0) {
             return '';
@@ -64,18 +104,19 @@ const ResponseCell = ({
 
         return (
             <div>
-                {responseArr.map((response: any) => {
+                {responseArr.map((resp: any) => {
                     const className = classNames('white-space--nowrap', {
-                        'overflow-break': response.length > 100,
+                        'overflow-break': resp.length > 100,
                     });
 
-                    return <div key={response} className={className}>{`${response}\n`}</div>;
+                    return <div key={resp} className={className}>{`${resp}\n`}</div>;
                 })}
             </div>
         );
     };
 
     const COMMON_CONTENT = {
+        outbound_routing: isBlocked ? '阻断 (REJECT)' : route === 'WARP' ? 'Cloudflare WARP 代理出口' : '正常直连出站 (DIRECT)',
         encryption_status: boldStatusLabel,
         install_settings_dns: upstream,
         ...(cached && {
@@ -102,8 +143,8 @@ const ResponseCell = ({
                   filter: '',
               });
 
-    const getDetailedInfo = (reason: any) => {
-        switch (reason) {
+    const getDetailedInfo = (reasonVal: any) => {
+        switch (reasonVal) {
             case FILTERED_STATUS.FILTERED_BLOCKED_SERVICE:
                 if (!service_name || !services.allServices) {
                     return formattedElapsedMs;
@@ -133,8 +174,9 @@ const ResponseCell = ({
             />
 
             <div className="text-truncate">
-                <div className="text-truncate" title={statusLabel}>
-                    {statusLabel}
+                <div className="text-truncate d-flex align-items-center" title={statusLabel}>
+                    {routingBadge}
+                    <span className="text-truncate">{statusLabel}</span>
                 </div>
 
                 {isDetailed && (

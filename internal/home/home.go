@@ -33,8 +33,10 @@ import (
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering"
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering/hashprefix"
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering/safesearch"
+	"github.com/AdguardTeam/AdGuardHome/internal/firewall"
 	"github.com/AdguardTeam/AdGuardHome/internal/permcheck"
 	"github.com/AdguardTeam/AdGuardHome/internal/querylog"
+	"github.com/AdguardTeam/AdGuardHome/internal/singbox"
 	"github.com/AdguardTeam/AdGuardHome/internal/stats"
 	"github.com/AdguardTeam/AdGuardHome/internal/updater"
 	"github.com/AdguardTeam/AdGuardHome/internal/version"
@@ -60,6 +62,12 @@ type homeContext struct {
 	dhcpServer dhcpd.Interface    // DHCP module
 
 	filters *filtering.DNSFilter // DNS filtering module
+
+	singboxMgr      *singbox.Manager
+	singboxUpd      *singbox.Updater
+	singboxRuleSync *singbox.RuleSync
+
+	firewallMgr *firewall.Manager
 
 	controlLock sync.Mutex
 }
@@ -519,6 +527,14 @@ func setupDNSFilteringConf(
 	conf.WhitelistFilters = slices.Clone(config.WhitelistFilters)
 	conf.UserRules = slices.Clone(config.UserRules)
 	conf.HTTPClient = httpClient(tlsMgr)
+	conf.OnFiltersUpdated = func() {
+		go func() {
+			if globalContext.singboxRuleSync != nil && globalContext.singboxMgr != nil && globalContext.singboxMgr.Config().Enabled {
+				filterPaths := getActiveFilterPaths(workDir)
+				_ = globalContext.singboxRuleSync.Sync(config.UserRules, filterPaths)
+			}
+		}()
+	}
 
 	cacheTime := time.Duration(conf.CacheTime) * time.Minute
 
@@ -915,6 +931,10 @@ func run(
 		checkPermissions(ctx, baseLogger, workDir, confPath, dataDirPath, statsDir, querylogDir)
 	}
 
+	if !isFirstRun {
+		initSingbox(ctx, baseLogger, workDir)
+	}
+
 	web.start(ctx)
 
 	// Wait for other goroutines to complete their job.
@@ -1289,6 +1309,10 @@ func cleanup(ctx context.Context, l *slog.Logger, hc *aghnet.HostsContainer) {
 
 // cleanupAlways is called on application exit.  l must not be nil.
 func cleanupAlways(ctx context.Context, l *slog.Logger, pidFilePath string) {
+	if globalContext.singboxMgr != nil {
+		_ = globalContext.singboxMgr.Stop()
+	}
+
 	if pidFilePath != "" {
 		err := os.Remove(pidFilePath)
 		if err != nil {

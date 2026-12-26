@@ -1,0 +1,154 @@
+/* Aegis TopNav Styles */
+.aegis-topnav {
+    height: 56px;
+    background-color: var(--header-bgcolor);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+    backdrop-filter: blur(8px);
+}
+
+.aegis-topnav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.aegis-hamburger-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+}
+
+.aegis-hamburger-bar {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background-color: var(--black);
+    border-radius: 2px;
+}
+
+
+
+.aegis-topnav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.aegis-topnav-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background-color: var(--ctrl-select-bgcolor);
+}
+
+.aegis-mini-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.aegis-mini-dot--green {
+    background-color: #00e5c8;
+    box-shadow: 0 0 6px rgba(0, 229, 200, 0.7);
+}
+
+.aegis-mini-dot--red {
+    background-color: #da3633;
+    box-shadow: 0 0 6px rgba(218, 54, 51, 0.7);
+}
+
+/* Theme Switcher in TopNav */
+.aegis-theme-group {
+    display: flex;
+    align-items: center;
+    background-color: var(--ctrl-select-bgcolor);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 2px;
+}
+
+.aegis-theme-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--scolor);
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.aegis-theme-btn:hover {
+    color: var(--black);
+}
+
+.aegis-theme-btn.active {
+    background-color: var(--card-bgcolor);
+    color: #007a6c;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme='dark'] .aegis-theme-btn.active {
+    color: #00e5c8;
+}
+
+.aegis-theme-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+/* Language Select in TopNav */
+.aegis-language-select {
+    width: auto !important;
+    max-width: 140px;
+    font-size: 0.8rem !important;
+    padding: 0.25rem 0.6rem !important;
+    height: 32px !important;
+    border-radius: 16px !important;
+}
+
+.aegis-btn-logout {
+    border-radius: 8px !important;
+    padding: 0 10px !important;
+    font-size: 0.78rem !important;
+    height: 30px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px;
+    color: var(--scolor) !important;
+    border: 1px solid var(--border-color) !important;
+    background-color: var(--ctrl-select-bgcolor) !important;
+    transition: all 0.15s ease !important;
+}
+
+.aegis-btn-logout:hover {
+    color: #ff3c3c !important;
+    border-color: rgba(255, 60, 60, 0.4) !important;
+    background-color: rgba(255, 60, 60, 0.08) !important;
+}
+
+.aegis-logout-icon {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    flex-shrink: 0;
+}
